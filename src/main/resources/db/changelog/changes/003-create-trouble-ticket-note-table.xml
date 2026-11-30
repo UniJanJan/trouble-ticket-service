@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="3" author="JJ">
+        <createTable tableName="trouble_ticket_note">
+            <column name="id" type="BIGINT" autoIncrement="true"/>
+            <column name="trouble_ticket_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="canonical_id" type="VARCHAR(63)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="text" type="VARCHAR(511)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="creation_timestamp" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="notes_number" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey
+                tableName="trouble_ticket_note"
+                columnNames="id"
+                constraintName="pk_trouble_ticket_note"/>
+        <addForeignKeyConstraint
+                baseTableName="trouble_ticket_note"
+                baseColumnNames="trouble_ticket_id"
+                referencedTableName="trouble_ticket"
+                referencedColumnNames="id"
+                constraintName="fk_trouble_ticket_note_to_trouble_ticket"/>
+        <addUniqueConstraint
+                tableName="trouble_ticket_note"
+                columnNames="trouble_ticket_id, canonical_id"
+                constraintName="unique_trouble_ticket_id_canonical_id"/>
+    </changeSet>
+
+</databaseChangeLog>
