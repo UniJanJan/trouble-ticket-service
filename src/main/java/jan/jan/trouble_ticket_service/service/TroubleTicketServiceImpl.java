@@ -3,9 +3,10 @@ package jan.jan.trouble_ticket_service.service;
 import jan.jan.trouble_ticket_service.entity.TroubleTicketEntity;
 import jan.jan.trouble_ticket_service.entity.TroubleTicketNoteEntity;
 import jan.jan.trouble_ticket_service.enums.TroubleTicketStatus;
-import jan.jan.trouble_ticket_service.model.Note;
+import jan.jan.trouble_ticket_service.mapper.TroubleTicketMapperImpl;
 import jan.jan.trouble_ticket_service.model.TroubleTicket;
 import jan.jan.trouble_ticket_service.model.TroubleTicketCreateRequest;
+import jan.jan.trouble_ticket_service.model.TroubleTicketSummary;
 import jan.jan.trouble_ticket_service.provider.TroubleTicketCanonicalIdProvider;
 import jan.jan.trouble_ticket_service.provider.TroubleTicketNoteCanonicalIdProvider;
 import jan.jan.trouble_ticket_service.repository.TroubleTicketRepository;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -24,9 +26,11 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
     private final TroubleTicketCanonicalIdProvider ticketCanonicalIdProvider;
     private final TroubleTicketNoteCanonicalIdProvider noteCanonicalIdProvider;
 
+    private final TroubleTicketMapperImpl ticketMapper; // TODO
+
     @Override
     @Transactional
-    public TroubleTicket createTroubleTicket(String tenantId, TroubleTicketCreateRequest request) {
+    public TroubleTicket createTicket(String tenantId, TroubleTicketCreateRequest request) {
         ZonedDateTime timestamp = ZonedDateTime.now(ZoneId.of("Europe/Warsaw")); // TODO
 
         TroubleTicketEntity ticketToSave = TroubleTicketEntity.builder()
@@ -46,20 +50,27 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
 
         TroubleTicketEntity savedTicket = ticketRepository.saveAndFlush(ticketToSave);
 
-        return TroubleTicket.builder()
-                .canonicalId(savedTicket.getCanonicalId())
-                .externalId(savedTicket.getExternalId())
-                .serviceId(savedTicket.getServiceId())
-                .description(savedTicket.getDescription())
-                .status(savedTicket.getStatus())
-                .notes(savedTicket.getNotes().stream()
-                        .map(note -> Note.builder()
-                                .canonicalId(note.getCanonicalId())
-                                .text(note.getText())
-                                .creationDate(note.getCreationTimestamp())
-                                .build())
-                        .toList())
-                .build();
+        return ticketMapper.toDto(savedTicket);
+    }
+
+    @Override
+    public List<TroubleTicketSummary> getTickets(String tenantId) {
+        return ticketRepository.findAllByTenantId(tenantId).stream()
+                .map(ticket -> TroubleTicketSummary.builder()
+                        .externalId(ticket.getExternalId())
+                        .serviceId(ticket.getServiceId())
+                        .status(ticket.getStatus())
+                        .description(ticket.getDescription())
+                        .build())
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TroubleTicket getTicket(String tenantId, String canonicalId) {
+        TroubleTicketEntity ticketEntity = ticketRepository.findByTenantIdAndCanonicalId(tenantId, canonicalId)
+                .orElseThrow(); // TODO
+        return ticketMapper.toDto(ticketEntity);
     }
 
 }
