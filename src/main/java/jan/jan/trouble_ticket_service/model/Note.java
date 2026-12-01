@@ -1,5 +1,7 @@
 package jan.jan.trouble_ticket_service.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.io.Serializable;
@@ -12,8 +14,13 @@ import java.time.ZonedDateTime;
 @AllArgsConstructor
 public class Note implements Serializable {
 
+    @NotBlank
     private String canonicalId;
+
+    @NotBlank
     private String text;
+
+    @NotNull
     private ZonedDateTime creationDate;
 
 }
