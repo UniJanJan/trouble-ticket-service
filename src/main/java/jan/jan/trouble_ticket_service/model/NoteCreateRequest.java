@@ -1,5 +1,6 @@
 package jan.jan.trouble_ticket_service.model;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 import java.io.Serializable;
@@ -11,6 +12,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class NoteCreateRequest implements Serializable {
 
+    @NotBlank
     private String text;
 
 }

@@ -1,5 +1,6 @@
 package jan.jan.trouble_ticket_service.controller;
 
+import jakarta.validation.Valid;
 import jan.jan.trouble_ticket_service.model.TroubleTicket;
 import jan.jan.trouble_ticket_service.model.TroubleTicketCloseRequest;
 import jan.jan.trouble_ticket_service.model.TroubleTicketCreateRequest;
@@ -18,7 +19,7 @@ public class TroubleTicketController {
     private final TroubleTicketService ticketService;
 
     @PostMapping
-    public TroubleTicket createTicket(@RequestBody TroubleTicketCreateRequest request) {
+    public TroubleTicket createTicket(@Valid @RequestBody TroubleTicketCreateRequest request) {
         return ticketService.createTicket("ACME", request);
     }
 
@@ -33,7 +34,8 @@ public class TroubleTicketController {
     }
 
     @PatchMapping(path = "/{id}")
-    public TroubleTicket closeTicket(@PathVariable String id, @RequestBody TroubleTicketCloseRequest request) {
+    public TroubleTicket closeTicket(@PathVariable String id,
+                                     @Valid @RequestBody TroubleTicketCloseRequest request) {
         return ticketService.closeTicket("ACME", id);
     }
 
