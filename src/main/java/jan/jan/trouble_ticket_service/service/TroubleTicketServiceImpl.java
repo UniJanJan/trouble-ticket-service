@@ -73,4 +73,12 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
         return ticketMapper.toDto(ticketEntity);
     }
 
+    @Override
+    @Transactional
+    public TroubleTicket closeTicket(String tenantId, String canonicalId) {
+        TroubleTicketEntity ticketEntity = ticketRepository.findByTenantIdAndCanonicalId(tenantId, canonicalId)
+                .orElseThrow(); // TODO
+        ticketEntity.setStatus(TroubleTicketStatus.CLOSED);
+        return ticketMapper.toDto(ticketEntity);
+    }
 }

@@ -1,6 +1,7 @@
 package jan.jan.trouble_ticket_service.controller;
 
 import jan.jan.trouble_ticket_service.model.TroubleTicket;
+import jan.jan.trouble_ticket_service.model.TroubleTicketCloseRequest;
 import jan.jan.trouble_ticket_service.model.TroubleTicketCreateRequest;
 import jan.jan.trouble_ticket_service.model.TroubleTicketSummary;
 import jan.jan.trouble_ticket_service.service.TroubleTicketService;
@@ -29,6 +30,11 @@ public class TroubleTicketController {
     @GetMapping(path = "/{id}")
     public TroubleTicket getTicket(@PathVariable String id) {
         return ticketService.getTicket("ACME", id);
+    }
+
+    @PatchMapping(path = "/{id}")
+    public TroubleTicket closeTicket(@PathVariable String id, @RequestBody TroubleTicketCloseRequest request) {
+        return ticketService.closeTicket("ACME", id);
     }
 
 }

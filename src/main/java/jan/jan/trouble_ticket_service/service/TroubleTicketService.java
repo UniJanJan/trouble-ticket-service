@@ -14,4 +14,6 @@ public interface TroubleTicketService {
 
     TroubleTicket getTicket(String tenantId, String canonicalId);
 
+    TroubleTicket closeTicket(String tenantId, String canonicalId);
+
 }
