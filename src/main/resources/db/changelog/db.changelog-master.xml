@@ -8,5 +8,7 @@
     <include file="db/changelog/changes/001-create-trouble-ticket-counter-table.xml"/>
     <include file="db/changelog/changes/002-create-trouble-ticket-table.xml"/>
     <include file="db/changelog/changes/003-create-trouble-ticket-note-table.xml"/>
+    <include file="db/changelog/changes/004-corrections.xml"/>
+    <include file="db/changelog/changes/005-column-renaming.xml"/>
 
 </databaseChangeLog>
