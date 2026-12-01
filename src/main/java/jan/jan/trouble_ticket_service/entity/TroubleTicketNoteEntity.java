@@ -1,9 +1,7 @@
 package jan.jan.trouble_ticket_service.entity;
 
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.ZonedDateTime;
 
@@ -11,6 +9,8 @@ import java.time.ZonedDateTime;
 @Getter
 @Setter
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "trouble_ticket_note")
 public class TroubleTicketNoteEntity {
 

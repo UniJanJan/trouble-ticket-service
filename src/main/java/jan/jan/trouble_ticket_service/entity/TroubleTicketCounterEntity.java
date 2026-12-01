@@ -7,8 +7,8 @@ import lombok.*;
 @Getter
 @Setter
 @Builder
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "trouble_ticket_counter")
 public class TroubleTicketCounterEntity {
 

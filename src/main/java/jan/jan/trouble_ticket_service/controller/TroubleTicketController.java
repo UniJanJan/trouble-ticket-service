@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class TroubleTicketController {
 
-    private final TroubleTicketService troubleTicketService;
+    private final TroubleTicketService ticketService;
 
     @PostMapping(path = "/troubleTicket")
     public TroubleTicket createTroubleTicket(@RequestBody TroubleTicketCreateRequest request) {
-        return troubleTicketService.createTroubleTicket("ACME", request);
+        return ticketService.createTroubleTicket("ACME", request);
     }
 
 }

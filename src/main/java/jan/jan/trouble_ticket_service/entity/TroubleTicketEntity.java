@@ -3,9 +3,7 @@ package jan.jan.trouble_ticket_service.entity;
 
 import jakarta.persistence.*;
 import jan.jan.trouble_ticket_service.enums.TroubleTicketStatus;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +13,8 @@ import java.util.Objects;
 @Getter
 @Setter
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "trouble_ticket")
 public class TroubleTicketEntity {
 
