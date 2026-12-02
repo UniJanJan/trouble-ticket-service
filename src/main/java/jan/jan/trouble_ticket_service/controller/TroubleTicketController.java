@@ -38,7 +38,7 @@ public class TroubleTicketController {
 
     @PatchMapping(path = "/{id}")
     public @NotNull TroubleTicket closeTicket(@PathVariable String id,
-                                     @Valid @RequestBody TroubleTicketCloseRequest request) {
+                                              @Valid @RequestBody TroubleTicketCloseRequest request) {
         return ticketService.closeTicket("ACME", id);
     }
 
