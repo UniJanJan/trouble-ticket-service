@@ -15,20 +15,20 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class TroubleTicketCreateRequest implements Serializable {
 
-    @NotBlank
+    @NotBlank(message = "Pole 'externalId' nie może być puste.")
     private String externalId;
 
-    @NotNull
-    @Positive
+    @NotNull(message = "Pole 'serviceId' musi mieć wartość.")
+    @Positive(message = "Wartość pola 'serviceId' musi być dodatnia.")
     private Long serviceId;
 
-    @NotBlank
+    @NotBlank(message = "Pole 'description' nie może być puste.")
     private String description;
 
-    @NotNull
+    @NotNull(message = "Pole 'status' musi mieć wartość.")
     private TroubleTicketCreateStatus status;
 
-    @NotBlank
+    @NotBlank(message = "Pole 'note' nie może być puste.")
     private String note;
 
 }
