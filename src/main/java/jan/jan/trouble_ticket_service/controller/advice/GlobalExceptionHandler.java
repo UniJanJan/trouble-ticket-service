@@ -1,6 +1,9 @@
 package jan.jan.trouble_ticket_service.controller.advice;
 
+import jan.jan.trouble_ticket_service.exception.TroubleTicketServiceException;
 import jan.jan.trouble_ticket_service.model.Error;
+import jan.jan.trouble_ticket_service.properties.ErrorProperties;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
@@ -13,7 +16,10 @@ import tools.jackson.databind.exc.InvalidFormatException;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
+
+    private final ErrorProperties errorProperties;
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Error> handleException(MethodArgumentNotValidException exception) {
@@ -47,6 +53,21 @@ public class GlobalExceptionHandler {
                             .requestId("TODO") //TODO
                             .build());
         }
+    }
+
+    @ExceptionHandler(TroubleTicketServiceException.class)
+    public ResponseEntity<Error> handleException(TroubleTicketServiceException exception) {
+
+        var property = errorProperties.properties().get(exception.getType().name());
+
+        return ResponseEntity
+                    .status(property.status())
+                    .body(Error.builder()
+                            .code(exception.getType().name())
+                            .message(String.format(property.message(), exception.getParams()))
+                            .requestId("TODO")
+                            .build());
+
     }
 
 }

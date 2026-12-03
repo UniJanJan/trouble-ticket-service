@@ -1,0 +1,6 @@
+app:
+  errors:
+    properties:
+      TROUBLE_TICKET_NOT_FOUND:
+        status: 404
+        message: "Zgłoszenie %s nie istnieje albo nie jest widoczne w tenant scope użytkownika."

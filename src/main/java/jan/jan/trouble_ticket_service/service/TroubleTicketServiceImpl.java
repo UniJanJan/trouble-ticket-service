@@ -2,7 +2,9 @@ package jan.jan.trouble_ticket_service.service;
 
 import jan.jan.trouble_ticket_service.entity.TroubleTicketEntity;
 import jan.jan.trouble_ticket_service.entity.TroubleTicketNoteEntity;
+import jan.jan.trouble_ticket_service.enums.ExceptionType;
 import jan.jan.trouble_ticket_service.enums.TroubleTicketStatus;
+import jan.jan.trouble_ticket_service.exception.TroubleTicketServiceException;
 import jan.jan.trouble_ticket_service.mapper.TroubleTicketMapperImpl;
 import jan.jan.trouble_ticket_service.model.TroubleTicket;
 import jan.jan.trouble_ticket_service.model.TroubleTicketCreateRequest;
@@ -68,7 +70,7 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
     @Transactional(readOnly = true)
     public TroubleTicket getTicket(String canonicalId) {
         TroubleTicketEntity ticketEntity = ticketRepository.findByCanonicalId(canonicalId)
-                .orElseThrow(); // TODO
+                .orElseThrow(() -> new TroubleTicketServiceException(ExceptionType.TROUBLE_TICKET_NOT_FOUND, canonicalId));
         return ticketMapper.toDto(ticketEntity);
     }
 
@@ -76,7 +78,7 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
     @Transactional
     public TroubleTicket closeTicket(String canonicalId) {
         TroubleTicketEntity ticketEntity = ticketRepository.findByCanonicalId(canonicalId)
-                .orElseThrow(); // TODO
+                .orElseThrow(() -> new TroubleTicketServiceException(ExceptionType.TROUBLE_TICKET_NOT_FOUND, canonicalId));
         ticketEntity.setStatus(TroubleTicketStatus.CLOSED);
         return ticketMapper.toDto(ticketEntity);
     }
