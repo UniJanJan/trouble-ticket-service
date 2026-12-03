@@ -6,6 +6,7 @@ import jan.jan.trouble_ticket_service.enums.ExceptionType;
 import jan.jan.trouble_ticket_service.enums.TroubleTicketStatus;
 import jan.jan.trouble_ticket_service.exception.TroubleTicketServiceException;
 import jan.jan.trouble_ticket_service.mapper.TroubleTicketMapperImpl;
+import jan.jan.trouble_ticket_service.model.CreationResponse;
 import jan.jan.trouble_ticket_service.model.TroubleTicket;
 import jan.jan.trouble_ticket_service.model.TroubleTicketCreateRequest;
 import jan.jan.trouble_ticket_service.model.TroubleTicketSummary;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +34,13 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
 
     @Override
     @Transactional
-    public TroubleTicket createTicket(TroubleTicketCreateRequest request) {
+    public CreationResponse<TroubleTicket> createTicket(TroubleTicketCreateRequest request) {
+
+        Optional<TroubleTicketEntity> ticket = ticketRepository.findByExternalId(request.getExternalId());
+        if (ticket.isPresent()) {
+            return CreationResponse.alreadyCreated(ticketMapper.toDto(ticket.get()));
+        }
+
         ZonedDateTime timestamp = ZonedDateTime.now(ZoneId.of("Europe/Warsaw")); // TODO
 
         TroubleTicketEntity ticketToSave = TroubleTicketEntity.builder()
@@ -40,7 +48,7 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
                 .externalId(request.getExternalId())
                 .serviceId(request.getServiceId())
                 .description(request.getDescription())
-                .status(TroubleTicketStatus.valueOf(request.getStatus().name()))
+                .status(TroubleTicketStatus.ACKNOWLEDGED)
                 .build();
 
         ticketToSave.addNote(TroubleTicketNoteEntity.builder()
@@ -51,7 +59,7 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
 
         TroubleTicketEntity savedTicket = ticketRepository.saveAndFlush(ticketToSave);
 
-        return ticketMapper.toDto(savedTicket);
+        return CreationResponse.newlyCreated(ticketMapper.toDto(savedTicket));
     }
 
     @Override

@@ -2,16 +2,17 @@ package jan.jan.trouble_ticket_service.controller;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import jan.jan.trouble_ticket_service.model.TroubleTicket;
-import jan.jan.trouble_ticket_service.model.TroubleTicketCloseRequest;
-import jan.jan.trouble_ticket_service.model.TroubleTicketCreateRequest;
-import jan.jan.trouble_ticket_service.model.TroubleTicketSummary;
+import jan.jan.trouble_ticket_service.model.*;
 import jan.jan.trouble_ticket_service.service.TroubleTicketService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static org.springframework.http.HttpStatus.*;
 
 @Validated
 @RestController
@@ -22,8 +23,16 @@ public class TroubleTicketController {
     private final TroubleTicketService ticketService;
 
     @PostMapping
-    public @NotNull TroubleTicket createTicket(@Valid @RequestBody TroubleTicketCreateRequest request) {
-        return ticketService.createTicket(request);
+    public @NotNull ResponseEntity<TroubleTicket> createTicket(@Valid @RequestBody TroubleTicketCreateRequest request) {
+        var serviceResponse = ticketService.createTicket(request);
+        return toResponseEntity(serviceResponse);
+    }
+
+    private <T> ResponseEntity<T> toResponseEntity(CreationResponse<T> serviceResponse) {
+        HttpStatus status = serviceResponse.isAlreadyCreated() ? OK : CREATED;
+        return ResponseEntity
+                .status(status)
+                .body(serviceResponse.getBody());
     }
 
     @GetMapping

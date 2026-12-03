@@ -9,4 +9,6 @@ public interface TroubleTicketRepository extends JpaRepository<TroubleTicketEnti
 
     Optional<TroubleTicketEntity> findByCanonicalId(String canonicalId);
 
+    Optional<TroubleTicketEntity> findByExternalId(String externalId);
+
 }
