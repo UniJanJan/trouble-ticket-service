@@ -25,8 +25,8 @@ class TroubleTicketNoteServiceImpl implements TroubleTicketNoteService {
 
     @Override
     @Transactional
-    public Note createNote(String tenantId, String canonicalId, NoteCreateRequest request) {
-        TroubleTicketEntity ticketEntity = ticketRepository.findByTenantIdAndCanonicalId(tenantId, canonicalId)
+    public Note createNote(String canonicalId, NoteCreateRequest request) {
+        TroubleTicketEntity ticketEntity = ticketRepository.findByCanonicalId(canonicalId)
                 .orElseThrow(); // TODO
 
         ZonedDateTime timestamp = ZonedDateTime.now(ZoneId.of("Europe/Warsaw")); // TODO

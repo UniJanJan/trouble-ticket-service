@@ -8,12 +8,12 @@ import java.util.List;
 
 public interface TroubleTicketService {
 
-    TroubleTicket createTicket(String tenantId, TroubleTicketCreateRequest request);
+    TroubleTicket createTicket(TroubleTicketCreateRequest request);
 
-    List<TroubleTicketSummary> getTickets(String tenantId);
+    List<TroubleTicketSummary> getTickets();
 
-    TroubleTicket getTicket(String tenantId, String canonicalId);
+    TroubleTicket getTicket(String canonicalId);
 
-    TroubleTicket closeTicket(String tenantId, String canonicalId);
+    TroubleTicket closeTicket(String canonicalId);
 
 }

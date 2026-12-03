@@ -30,12 +30,11 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
 
     @Override
     @Transactional
-    public TroubleTicket createTicket(String tenantId, TroubleTicketCreateRequest request) {
+    public TroubleTicket createTicket(TroubleTicketCreateRequest request) {
         ZonedDateTime timestamp = ZonedDateTime.now(ZoneId.of("Europe/Warsaw")); // TODO
 
         TroubleTicketEntity ticketToSave = TroubleTicketEntity.builder()
-                .tenantId(tenantId)
-                .canonicalId(ticketCanonicalIdProvider.generateId(tenantId, timestamp.getYear()))
+                .canonicalId(ticketCanonicalIdProvider.generateId(timestamp.getYear()))
                 .externalId(request.getExternalId())
                 .serviceId(request.getServiceId())
                 .description(request.getDescription())
@@ -54,8 +53,8 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
     }
 
     @Override
-    public List<TroubleTicketSummary> getTickets(String tenantId) {
-        return ticketRepository.findAllByTenantId(tenantId).stream()
+    public List<TroubleTicketSummary> getTickets() {
+        return ticketRepository.findAll().stream()
                 .map(ticket -> TroubleTicketSummary.builder()
                         .externalId(ticket.getExternalId())
                         .serviceId(ticket.getServiceId())
@@ -67,18 +66,19 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
 
     @Override
     @Transactional(readOnly = true)
-    public TroubleTicket getTicket(String tenantId, String canonicalId) {
-        TroubleTicketEntity ticketEntity = ticketRepository.findByTenantIdAndCanonicalId(tenantId, canonicalId)
+    public TroubleTicket getTicket(String canonicalId) {
+        TroubleTicketEntity ticketEntity = ticketRepository.findByCanonicalId(canonicalId)
                 .orElseThrow(); // TODO
         return ticketMapper.toDto(ticketEntity);
     }
 
     @Override
     @Transactional
-    public TroubleTicket closeTicket(String tenantId, String canonicalId) {
-        TroubleTicketEntity ticketEntity = ticketRepository.findByTenantIdAndCanonicalId(tenantId, canonicalId)
+    public TroubleTicket closeTicket(String canonicalId) {
+        TroubleTicketEntity ticketEntity = ticketRepository.findByCanonicalId(canonicalId)
                 .orElseThrow(); // TODO
         ticketEntity.setStatus(TroubleTicketStatus.CLOSED);
         return ticketMapper.toDto(ticketEntity);
     }
+
 }

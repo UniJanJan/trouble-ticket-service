@@ -23,23 +23,23 @@ public class TroubleTicketController {
 
     @PostMapping
     public @NotNull TroubleTicket createTicket(@Valid @RequestBody TroubleTicketCreateRequest request) {
-        return ticketService.createTicket("ACME", request);
+        return ticketService.createTicket(request);
     }
 
     @GetMapping
     public @NotNull List<TroubleTicketSummary> getTickets() {
-        return ticketService.getTickets("ACME");
+        return ticketService.getTickets();
     }
 
     @GetMapping(path = "/{id}")
     public @NotNull TroubleTicket getTicket(@PathVariable String id) {
-        return ticketService.getTicket("ACME", id);
+        return ticketService.getTicket(id);
     }
 
     @PatchMapping(path = "/{id}")
     public @NotNull TroubleTicket closeTicket(@PathVariable String id,
                                               @Valid @RequestBody TroubleTicketCloseRequest request) {
-        return ticketService.closeTicket("ACME", id);
+        return ticketService.closeTicket(id);
     }
 
 }

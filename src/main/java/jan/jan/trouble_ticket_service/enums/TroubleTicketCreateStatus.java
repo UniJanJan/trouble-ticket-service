@@ -13,18 +13,4 @@ public enum TroubleTicketCreateStatus implements Serializable {
         return name().toLowerCase();
     }
 
-    @JsonCreator
-    public static TroubleTicketCreateStatus fromValue(String value) {
-        return valueOf(value.toUpperCase()); // TODO
-//        return Arrays.stream(values())
-//                .filter(status -> status.getValue().equals(value))
-//                .findFirst()
-//                .orElseThrow(() -> new IllegalArgumentException(
-//                        "Unknown role: " + value
-//                ));
-//                .orElseThrow(() -> new MethodArgumentNotValidException(null, new MapBindingResult())
-//                        "Unknown role: " + value
-//                );
-    }
-
 }

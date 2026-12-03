@@ -10,5 +10,6 @@
     <include file="db/changelog/changes/003-create-trouble-ticket-note-table.xml"/>
     <include file="db/changelog/changes/004-corrections.xml"/>
     <include file="db/changelog/changes/005-column-renaming.xml"/>
+    <include file="db/changelog/changes/006-trouble-ticket-counter-table-reorganization.xml"/>
 
 </databaseChangeLog>

@@ -18,24 +18,27 @@ class TroubleTicketCanonicalIdProviderImpl implements TroubleTicketCanonicalIdPr
     public final static char TROUBLE_TICKET_CANONICAL_ID_SEPARATOR = '_';
     public final static short TROUBLE_TICKET_CANONICAL_ID_SUFFIX_LENGTH = 6;
 
-    public final TroubleTicketCounterRepository counterRepository;
-
+    private final TroubleTicketCounterRepository counterRepository;
 
     @Override
     @Transactional //TODO
-    public String generateId(String tenantId, Integer year) {
-        Integer newId = this.incrementAndGetCounterValue(tenantId, year);
+    public String generateId(Integer year) {
+        Integer newId = this.incrementAndGetCounterValue(year);
         return createCanonicalId(year, newId);
     }
 
-    private Integer incrementAndGetCounterValue(String tenantId, Integer year) {
-        TroubleTicketCounterEntity counter = counterRepository.findById(TroubleTicketCounterEntity.Id.of(tenantId, year))
-                .orElseGet(() -> counterRepository.saveAndFlush(TroubleTicketCounterEntity.builder()
-                        .id(TroubleTicketCounterEntity.Id.of(tenantId, year))
-                        .value(0)
-                        .build()));
+    private Integer incrementAndGetCounterValue(Integer year) {
+        TroubleTicketCounterEntity counter = counterRepository.findByYear(year)
+                .orElseGet(() -> counterRepository.saveAndFlush(buildStartingCounter(year)));
 
         return counter.incrementAndGet();
+    }
+
+    private TroubleTicketCounterEntity buildStartingCounter(Integer year) {
+        return TroubleTicketCounterEntity.builder()
+                .year(year)
+                .value(0)
+                .build();
     }
 
     private String createCanonicalId(Integer year, Integer newId) {

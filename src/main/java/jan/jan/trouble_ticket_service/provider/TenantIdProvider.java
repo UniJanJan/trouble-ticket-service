@@ -1,8 +1,8 @@
 package jan.jan.trouble_ticket_service.provider;
 
-public interface TenantIdProvider {
+import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
 
-    String getTenantId();
+public interface TenantIdProvider extends CurrentTenantIdentifierResolver<String> {
 
     void setTenantId(String tenantId);
 

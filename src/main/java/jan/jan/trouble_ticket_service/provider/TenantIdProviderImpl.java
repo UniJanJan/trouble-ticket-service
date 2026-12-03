@@ -2,15 +2,12 @@ package jan.jan.trouble_ticket_service.provider;
 
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Component
-class TenantIdProviderImpl implements TenantIdProvider {
+public class TenantIdProviderImpl implements TenantIdProvider {
 
     private final ThreadLocal<String> tenantId = new ThreadLocal<>();
-
-    @Override
-    public String getTenantId() {
-        return this.tenantId.get();
-    }
 
     @Override
     public void setTenantId(String tenantId) {
@@ -20,5 +17,17 @@ class TenantIdProviderImpl implements TenantIdProvider {
     @Override
     public void resetTenantId() {
         this.tenantId.remove();
+    }
+
+    @Override
+    public String resolveCurrentTenantIdentifier() {
+        String tenantId = Optional.ofNullable(this.tenantId.get()).orElse("CONFIG");
+        System.out.println("Resolved current tenant ID: " + tenantId);
+        return tenantId;
+    }
+
+    @Override
+    public boolean validateExistingCurrentSessions() {
+        return true;
     }
 }

@@ -20,7 +20,7 @@ class JwtServiceImpl implements JwtService {
     private static final String ROLES_FIELD = "roles";
 
     private final String jwtSecret = "armavirumquecanotroiaequiprimusaborisitaliamfatoprofuguslaviniaquevenitlittora";
-    private final Long jwtExpirationMs = 300000L; /* 5 min */
+    private final Long jwtExpirationMs = 3000000L; /* 50 min */
 
     private SecretKey secretKey;
     private JwtParser jwtParser;

@@ -20,7 +20,7 @@ public class TroubleTicketNoteController {
     @PostMapping(path = "/troubleTicket/{id}/note")
     public @NotNull Note createNote(@PathVariable String id,
                                     @Valid @RequestBody NoteCreateRequest request) {
-        return noteService.createNote("ACME", id, request);
+        return noteService.createNote(id, request);
     }
 
 }

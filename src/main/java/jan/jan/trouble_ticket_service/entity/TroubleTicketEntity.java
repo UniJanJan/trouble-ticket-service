@@ -4,6 +4,7 @@ package jan.jan.trouble_ticket_service.entity;
 import jakarta.persistence.*;
 import jan.jan.trouble_ticket_service.enums.TroubleTicketStatus;
 import lombok.*;
+import org.hibernate.annotations.TenantId;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,7 @@ public class TroubleTicketEntity {
     @Column(name = "id")
     private Long id;
 
+    @TenantId
     @Column(name = "tenant_id")
     private String tenantId;
 

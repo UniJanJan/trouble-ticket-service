@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="6" author="JJ">
+        <dropPrimaryKey
+                tableName="trouble_ticket_counter"
+                constraintName="pk_trouble_ticket_counter"/>
+
+        <addColumn tableName="trouble_ticket_counter">
+            <column name="id" type="BIGINT" autoIncrement="true"/>
+        </addColumn>
+
+        <addPrimaryKey
+                tableName="trouble_ticket_counter"
+                columnNames="id"
+                constraintName="pk_trouble_ticket_counter"/>
+
+        <addUniqueConstraint
+                tableName="trouble_ticket_counter"
+                columnNames="tenant_id, year"
+                constraintName="unique_tenant_id_year"/>
+
+        <createIndex
+                tableName="trouble_ticket_counter"
+                indexName="idx_tenant_id_year">
+            <column name="tenant_id"/>
+            <column name="year"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
