@@ -35,12 +35,16 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
     @Override
     @Transactional
     public CreationResponse<TroubleTicket> createTicket(TroubleTicketCreateRequest request) {
-
-        Optional<TroubleTicketEntity> ticket = ticketRepository.findByExternalId(request.getExternalId());
-        if (ticket.isPresent()) {
-            return CreationResponse.alreadyCreated(ticketMapper.toDto(ticket.get()));
+        Optional<TroubleTicketEntity> existingTicket = ticketRepository.findByExternalId(request.getExternalId());
+        if (existingTicket.isPresent()) {
+            return CreationResponse.alreadyCreated(ticketMapper.toDto(existingTicket.get()));
+        } else {
+            var newTicket = createNewTicket(request);
+            return CreationResponse.newlyCreated(ticketMapper.toDto(newTicket));
         }
+    }
 
+    private TroubleTicketEntity createNewTicket(TroubleTicketCreateRequest request) {
         ZonedDateTime timestamp = ZonedDateTime.now(ZoneId.of("Europe/Warsaw")); // TODO
 
         TroubleTicketEntity ticketToSave = TroubleTicketEntity.builder()
@@ -57,9 +61,7 @@ class TroubleTicketServiceImpl implements TroubleTicketService {
                 .creationTimestamp(timestamp)
                 .build());
 
-        TroubleTicketEntity savedTicket = ticketRepository.saveAndFlush(ticketToSave);
-
-        return CreationResponse.newlyCreated(ticketMapper.toDto(savedTicket));
+        return ticketRepository.saveAndFlush(ticketToSave);
     }
 
     @Override

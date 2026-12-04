@@ -3,6 +3,7 @@ package jan.jan.trouble_ticket_service.provider;
 import jan.jan.trouble_ticket_service.entity.TroubleTicketEntity;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -16,7 +17,7 @@ class TroubleTicketNoteCanonicalIdProviderImpl implements TroubleTicketNoteCanon
 
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.MANDATORY)
     public String generateId(TroubleTicketEntity ticketEntity) {
         Integer newId = ticketEntity.incrementAndGetNotesCounter();
         return createCanonicalId(newId);

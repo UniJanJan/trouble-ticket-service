@@ -5,6 +5,7 @@ import jan.jan.trouble_ticket_service.repository.TroubleTicketCounterRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -21,17 +22,20 @@ class TroubleTicketCanonicalIdProviderImpl implements TroubleTicketCanonicalIdPr
     private final TroubleTicketCounterRepository counterRepository;
 
     @Override
-    @Transactional //TODO
+    @Transactional(propagation = Propagation.MANDATORY)
     public String generateId(Integer year) {
         Integer newId = this.incrementAndGetCounterValue(year);
         return createCanonicalId(year, newId);
     }
 
     private Integer incrementAndGetCounterValue(Integer year) {
-        TroubleTicketCounterEntity counter = counterRepository.findByYear(year)
-                .orElseGet(() -> counterRepository.saveAndFlush(buildStartingCounter(year)));
-
+        var counter = getExistingOrCreateNewCounter(year);
         return counter.incrementAndGet();
+    }
+
+    private TroubleTicketCounterEntity getExistingOrCreateNewCounter(Integer year) {
+        return counterRepository.findByYear(year)
+                .orElseGet(() -> counterRepository.saveAndFlush(buildStartingCounter(year)));
     }
 
     private TroubleTicketCounterEntity buildStartingCounter(Integer year) {
