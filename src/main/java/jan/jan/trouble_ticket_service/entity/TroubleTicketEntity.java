@@ -23,6 +23,10 @@ public class TroubleTicketEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
+    
+    @Version
+    @Column(name = "version")
+    private Long version;
 
     @TenantId
     @Column(name = "tenant_id")

@@ -11,5 +11,8 @@
     <include file="db/changelog/changes/004-corrections.xml"/>
     <include file="db/changelog/changes/005-column-renaming.xml"/>
     <include file="db/changelog/changes/006-trouble-ticket-counter-table-reorganization.xml"/>
+    <include file="db/changelog/changes/007-create-version-columns.xml"/>
+    <include file="db/changelog/changes/008-drop-trouble-ticket-counter-table.xml"/>
+
 
 </databaseChangeLog>

@@ -1,7 +1,6 @@
 package jan.jan.trouble_ticket_service.provider;
 
-import jan.jan.trouble_ticket_service.entity.TroubleTicketCounterEntity;
-import jan.jan.trouble_ticket_service.repository.TroubleTicketCounterRepository;
+import jan.jan.trouble_ticket_service.repository.DatabaseSequenceRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -19,38 +18,42 @@ class TroubleTicketCanonicalIdProviderImpl implements TroubleTicketCanonicalIdPr
     public final static char TROUBLE_TICKET_CANONICAL_ID_SEPARATOR = '_';
     public final static short TROUBLE_TICKET_CANONICAL_ID_SUFFIX_LENGTH = 6;
 
-    private final TroubleTicketCounterRepository counterRepository;
+    public final static String TROUBLE_TICKET_CANONICAL_ID_SEQUENCE_NAME_FORMAT = "sq_tt_cid_%s_%d";
+    public final static long NEW_SEQUENCE_INITIAL_VALUE = 1;
+    public final static long NEW_SEQUENCE_INCREMENT_BY = 1;
+    public final static long NEW_SEQUENCE_CACHE_SIZE = 1;
+
+    private final TenantIdProvider tenantIdProvider;
+    private final DatabaseSequenceRepository sequenceRepository;
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
-    public String generateId(Integer year) {
-        Integer newId = this.incrementAndGetCounterValue(year);
+    public String generateId(int year) {
+        String sequenceName = buildSequenceName(year);
+
+        if (!sequenceRepository.isSequencePresent(sequenceName)) {
+            sequenceRepository.createSequenceIfNotExist(
+                    sequenceName,
+                    NEW_SEQUENCE_INITIAL_VALUE,
+                    NEW_SEQUENCE_INCREMENT_BY,
+                    NEW_SEQUENCE_CACHE_SIZE);
+        }
+
+        long newId = sequenceRepository.getNextSequenceValue(sequenceName);
         return createCanonicalId(year, newId);
     }
 
-    private Integer incrementAndGetCounterValue(Integer year) {
-        var counter = getExistingOrCreateNewCounter(year);
-        return counter.incrementAndGet();
+    private String buildSequenceName(int year) {
+        String tenantId = tenantIdProvider.resolveCurrentTenantIdentifier();
+        return TROUBLE_TICKET_CANONICAL_ID_SEQUENCE_NAME_FORMAT.formatted(tenantId, year);
     }
 
-    private TroubleTicketCounterEntity getExistingOrCreateNewCounter(Integer year) {
-        return counterRepository.findByYear(year)
-                .orElseGet(() -> counterRepository.saveAndFlush(buildStartingCounter(year)));
-    }
-
-    private TroubleTicketCounterEntity buildStartingCounter(Integer year) {
-        return TroubleTicketCounterEntity.builder()
-                .year(year)
-                .value(0)
-                .build();
-    }
-
-    private String createCanonicalId(Integer year, Integer newId) {
-        String suffix = StringUtils.leftPad(newId.toString(),
+    private String createCanonicalId(int year, long newId) {
+        String suffix = StringUtils.leftPad(Long.toString(newId),
                 TROUBLE_TICKET_CANONICAL_ID_SUFFIX_LENGTH, '0');
 
         return StringUtils.join(
-                List.of(TROUBLE_TICKET_CANONICAL_ID_PREFIX, year.toString(), suffix),
+                List.of(TROUBLE_TICKET_CANONICAL_ID_PREFIX, Integer.toString(year), suffix),
                 TROUBLE_TICKET_CANONICAL_ID_SEPARATOR);
     }
 
