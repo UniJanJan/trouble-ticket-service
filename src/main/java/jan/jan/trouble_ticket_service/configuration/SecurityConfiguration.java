@@ -1,5 +1,6 @@
 package jan.jan.trouble_ticket_service.configuration;
 
+import jan.jan.trouble_ticket_service.controller.advice.AuthenticationExceptionHandler;
 import jan.jan.trouble_ticket_service.controller.filter.JwtFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +20,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfiguration {
 
     private final JwtFilter jwtFilter;
+    private final AuthenticationExceptionHandler authenticationExceptionHandler;
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -30,7 +32,7 @@ public class SecurityConfiguration {
                         .permitAll()
                         .anyRequest()
                         .authenticated())
-//                .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorizedHandler)) // TODO
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationExceptionHandler))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
