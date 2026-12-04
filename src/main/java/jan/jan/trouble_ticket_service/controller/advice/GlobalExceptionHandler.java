@@ -6,6 +6,7 @@ import jan.jan.trouble_ticket_service.properties.ErrorProperties;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -68,6 +69,17 @@ public class GlobalExceptionHandler {
                             .requestId("TODO")
                             .build());
 
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Error> handleException(Exception exception) {
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Error.builder()
+                        .code("UNKNOWN_ERROR")
+                        .message(exception.getMessage())
+                        .requestId("TODO")
+                        .build());
     }
 
 }
