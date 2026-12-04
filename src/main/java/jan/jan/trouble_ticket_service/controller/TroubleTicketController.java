@@ -9,7 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 
 import static org.springframework.http.HttpStatus.*;
@@ -25,13 +27,23 @@ public class TroubleTicketController {
     @PostMapping
     public @NotNull ResponseEntity<TroubleTicket> createTicket(@Valid @RequestBody TroubleTicketCreateRequest request) {
         var serviceResponse = ticketService.createTicket(request);
-        return toResponseEntity(serviceResponse);
+        var location = getLocation(serviceResponse.getBody().getCanonicalId());
+        return toResponseEntity(serviceResponse, location);
     }
 
-    private <T> ResponseEntity<T> toResponseEntity(CreationResponse<T> serviceResponse) {
+    private URI getLocation(String id) {
+        return ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(id)
+                .toUri();
+    }
+
+    private <T> ResponseEntity<T> toResponseEntity(CreationResponse<T> serviceResponse, URI location) {
         HttpStatus status = serviceResponse.isAlreadyCreated() ? OK : CREATED;
         return ResponseEntity
                 .status(status)
+                .location(location)
                 .body(serviceResponse.getBody());
     }
 

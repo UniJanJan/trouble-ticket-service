@@ -23,6 +23,7 @@ public class Note implements Serializable {
     private String text;
 
     @NotNull
+    @JsonProperty("date")
     private ZonedDateTime creationDate;
 
 }
