@@ -4,6 +4,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
+import static java.util.Objects.nonNull;
+
 @Component
 public class TenantIdProviderImpl implements TenantIdProvider {
 
@@ -11,6 +13,9 @@ public class TenantIdProviderImpl implements TenantIdProvider {
 
     @Override
     public void setTenantId(String tenantId) {
+        if (nonNull(this.tenantId.get()))
+            throw new IllegalStateException("Invalid attempt to change tenant ID!");
+
         this.tenantId.set(tenantId);
     }
 

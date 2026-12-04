@@ -10,6 +10,7 @@ import jan.jan.trouble_ticket_service.provider.TenantIdProvider;
 import jan.jan.trouble_ticket_service.service.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -38,19 +39,31 @@ public class JwtFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        parseJwt(request)
-                .map(jwtService::getClaims)
-                .ifPresent(claims -> {
-                    Authentication authToken = createAuthenticationToken(claims);
-                    tenantIdProvider.setTenantId(claims.getTenantId());
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                });
-
         try {
+            authenticateAndSetTenantId(request);
             filterChain.doFilter(request, response);
         } finally {
             tenantIdProvider.resetTenantId();
         }
+
+    }
+
+    private void authenticateAndSetTenantId(HttpServletRequest request) {
+        parseJwt(request)
+                .map(jwtService::getClaims)
+                .ifPresent(this::authenticateAndSetTenantId);
+    }
+
+    private void authenticateAndSetTenantId(JwtClaims claims) {
+        tenantIdProvider.setTenantId(claims.getTenantId());
+        setUpAuthentication(claims);
+    }
+
+    private void setUpAuthentication(JwtClaims claims) {
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        Authentication authToken = createAuthenticationToken(claims);
+        context.setAuthentication(authToken);
+        SecurityContextHolder.setContext(context);
     }
 
     private Optional<String> parseJwt(HttpServletRequest request) {
