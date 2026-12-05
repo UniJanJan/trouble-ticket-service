@@ -13,7 +13,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class TroubleTicketCloseRequest implements Serializable {
 
-    @NotNull
+    @NotNull(message = "Pole 'status' musi mieć wartość.")
     private TroubleTicketCloseStatus status;
 
 }

@@ -15,7 +15,7 @@ import java.util.List;
 class TroubleTicketCanonicalIdProviderImpl implements TroubleTicketCanonicalIdProvider {
 
     public final static String TROUBLE_TICKET_CANONICAL_ID_PREFIX = "TT";
-    public final static char TROUBLE_TICKET_CANONICAL_ID_SEPARATOR = '_';
+    public final static char TROUBLE_TICKET_CANONICAL_ID_SEPARATOR = '-';
     public final static short TROUBLE_TICKET_CANONICAL_ID_SUFFIX_LENGTH = 6;
 
     public final static String TROUBLE_TICKET_CANONICAL_ID_SEQUENCE_NAME_FORMAT = "sq_tt_cid_%s_%d";

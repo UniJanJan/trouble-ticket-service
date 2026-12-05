@@ -49,8 +49,8 @@ public class JwtFilter extends OncePerRequestFilter {
     }
 
     private void authenticateAndSetTenantId(HttpServletRequest request) {
-        parseJwt(request)
-                .map(jwtService::getClaims)
+        getJwt(request)
+                .flatMap(jwtService::getClaims)
                 .ifPresent(this::authenticateAndSetTenantId);
     }
 
@@ -66,7 +66,7 @@ public class JwtFilter extends OncePerRequestFilter {
         SecurityContextHolder.setContext(context);
     }
 
-    private Optional<String> parseJwt(HttpServletRequest request) {
+    private Optional<String> getJwt(HttpServletRequest request) {
         return Optional.ofNullable(request.getHeader(AUTHORIZATION_HEADER_NAME))
                 .filter(header -> header.startsWith(BEARER_TOKEN_PREFIX))
                 .map(header -> header.substring(BEARER_TOKEN_PREFIX.length()));

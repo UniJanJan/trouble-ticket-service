@@ -6,8 +6,11 @@ import jan.jan.trouble_ticket_service.model.Note;
 import jan.jan.trouble_ticket_service.model.NoteCreateRequest;
 import jan.jan.trouble_ticket_service.service.TroubleTicketNoteService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import static org.springframework.http.HttpStatus.CREATED;
 
 @Validated
 @RestController
@@ -18,9 +21,15 @@ public class TroubleTicketNoteController {
     private final TroubleTicketNoteService noteService;
 
     @PostMapping(path = "/troubleTicket/{id}/note")
-    public @NotNull Note createNote(@PathVariable String id,
-                                    @Valid @RequestBody NoteCreateRequest request) {
-        return noteService.createNote(id, request);
+    public @NotNull ResponseEntity<Note> createNote(@PathVariable String id,
+                                                   @Valid @RequestBody NoteCreateRequest request) {
+
+        var createdNote = noteService.createNote(id, request);
+
+        return ResponseEntity
+                .status(CREATED)
+                .body(createdNote);
+
     }
 
 }

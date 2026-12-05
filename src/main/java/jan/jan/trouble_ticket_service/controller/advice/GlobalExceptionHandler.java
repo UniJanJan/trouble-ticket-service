@@ -24,7 +24,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Error> handleException(MethodArgumentNotValidException exception) {
-        System.out.println(exception); // TODO
         return ResponseEntity.badRequest()
                 .body(Error.builder()
                         .code("VALIDATION_ERROR")

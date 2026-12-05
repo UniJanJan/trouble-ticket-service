@@ -12,7 +12,7 @@ import java.util.List;
 class TroubleTicketNoteCanonicalIdProviderImpl implements TroubleTicketNoteCanonicalIdProvider {
 
     public final static String TROUBLE_TICKET_NOTE_CANONICAL_ID_PREFIX = "NOTE";
-    public final static char TROUBLE_TICKET_NOTE_CANONICAL_ID_SEPARATOR = '_';
+    public final static char TROUBLE_TICKET_NOTE_CANONICAL_ID_SEPARATOR = '-';
     public final static short TROUBLE_TICKET_NOTE_CANONICAL_ID_SUFFIX_LENGTH = 6;
 
 

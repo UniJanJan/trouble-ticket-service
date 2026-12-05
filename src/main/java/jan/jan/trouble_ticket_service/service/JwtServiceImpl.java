@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Optional;
 
 @Service
 class JwtServiceImpl implements JwtService {
@@ -49,9 +50,14 @@ class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public JwtClaims getClaims(String jwt) {
-        Claims claims = this.jwtParser.parseSignedClaims(jwt).getPayload();
-        return buildOwnClaims(jwt, claims);
+    public Optional<JwtClaims> getClaims(String jwt) {
+        try {
+            Claims claims = this.jwtParser.parseSignedClaims(jwt).getPayload();
+            return Optional.of(buildOwnClaims(jwt, claims));
+        } catch (Exception e) {
+            System.out.println("JWT parsing failure! " + e.getMessage());
+            return Optional.empty();
+        }
     }
 
     private JwtClaims buildOwnClaims(String jwt, Claims claims) {
